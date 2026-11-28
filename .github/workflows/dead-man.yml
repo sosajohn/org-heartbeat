@@ -1,0 +1,24 @@
+# The dead-man Action (task 18.4; liveness: The dead-man Action fails and notifies). No model and no configured secret:
+# the job reads this repository's own files with the run's automatic read-only token. A failed run is GitHub's
+# notification to the CEO. Scheduled every 5 minutes (GitHub may delay a scheduled run under load; the delay shows in
+# the run's created time).
+name: dead-man
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency:
+  group: dead-man
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: dead-man check
+        run: node .github/dead-man.mjs .
